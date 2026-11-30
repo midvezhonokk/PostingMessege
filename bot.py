@@ -1,20 +1,19 @@
 import asyncio
 import logging
 
-from aiogram import Bot, Dispatcher, F, types
+from aiogram import Bot, Dispatcher, F
 from aiogram.client.default import DefaultBotProperties
 from aiogram.enums import ParseMode, ChatAction, PollType, DiceEmoji
 from aiogram.types import (
     Message, CallbackQuery, FSInputFile,
     InputMediaPhoto, InputMediaVideo,
     BotCommand, BotCommandScopeChat,
-    LabeledPrice, PreCheckoutQuery,
     ReactionTypeEmoji,
 )
 from aiogram.utils.keyboard import InlineKeyboardBuilder, ReplyKeyboardBuilder
 from aiogram.utils.markdown import (
     hbold, hitalic, hcode, hlink,
-    hspoiler, hunderline, hstrikethrough, hblockquote,
+    hunderline, hstrikethrough, hblockquote,
 )
 from aiogram.exceptions import TelegramRetryAfter, TelegramBadRequest
 
@@ -23,7 +22,6 @@ from config import settings
 logging.basicConfig(level=logging.INFO)
 log = logging.getLogger(__name__)
 
-# Токен берётся из окружения. Никаких секретов в файле.
 bot = Bot(
     token=settings.bot_token,
     default=DefaultBotProperties(
@@ -45,13 +43,12 @@ async def demo_text(message: Message):
         f"{hitalic('Курсив')}\n"
         f"{hunderline('Подчёркнутый')}\n"
         f"{hstrikethrough('Зачёркнутый')}\n"
-        f"{hspoiler('Спойлер')}\n"
+        f'<span class="tg-spoiler">Спойлер</span>\n'
         f"{hcode('моноширинный код')}\n"
         f"{hblockquote('Цитата — для важных мыслей.')}\n"
         f"{hlink('Ссылка на Telegram', 'https://t.me/telegram')}\n"
         f"<pre language='python'>print('Блок кода с подсветкой')</pre>\n"
-        f"<u>Подчёркивание</u>, <s>зачёркивание</s>, "
-        f"<span class='tg-spoiler'>спойлер</span>"
+        f"<u>Подчёркивание</u>, <s>зачёркивание</s>"
     )
     await message.answer(text)
 
@@ -288,7 +285,6 @@ async def set_commands():
     ]
     await bot.set_my_commands(commands)
 
-    # Расширенные команды только для админа (settings.admin_id из env)
     admin_commands = commands + [
         BotCommand(command="send_to_channel", description="📤 Отправить в канал"),
     ]
@@ -319,7 +315,6 @@ async def cmd_send_to_channel(message: Message):
 # ==========================================
 
 async def main():
-    # Санити-чек: видит ли бот канал и себя
     try:
         me = await bot.get_me()
         chat = await bot.get_chat(settings.channel_id)
