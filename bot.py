@@ -331,3 +331,38 @@ async def main():
 
 if __name__ == "__main__":
     asyncio.run(main())
+
+
+# ==========================================
+# 13. БАЗОВЫЕ КОМАНДЫ И FALLBACK
+# ==========================================
+
+@dp.message(F.text == "/start")
+async def cmd_start(message: Message):
+    await message.answer(
+        "<b>Привет!</b> Я умею отправлять в канал всё, что позволяет Bot API.\n\n"
+        "Посмотрите список команд в меню слева от поля ввода — "
+        "там есть форматирование, медиа, опросы, клавиатуры и другое."
+    )
+
+
+@dp.message(F.text == "/help")
+async def cmd_help(message: Message):
+    await message.answer(
+        "Доступные команды:\n"
+        "/text_demo — все виды форматирования\n"
+        "/photo, /video, /album, /audio, /voice, /gif, /document — медиа\n"
+        "/poll, /quiz — опросы\n"
+        "/location, /contact, /dice — гео и кубик\n"
+        "/inline_keyboard, /reply_keyboard — клавиатуры\n"
+        "/react, /typing — реакции и статусы\n"
+        "/send_to_channel — админская отправка в канал"
+    )
+
+
+@dp.message()
+async def fallback(message: Message):
+    """Ловит всё, что не подошло под другие обработчики."""
+    await message.answer(
+        "Не понял команду 🤔 Нажмите /help или выберите команду в меню."
+    )
