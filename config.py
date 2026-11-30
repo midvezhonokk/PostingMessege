@@ -1,40 +1,45 @@
-from pydantic import Field, field_validator
-from pydantic_settings import BaseSettings, SettingsConfigDict
+import os
 
 
-class Settings(BaseSettings):
-    """Все настройки — только из переменных окружения.
-    На хостинге задаются в панели (Railway / Render / VPS systemd и т.п.).
-    """
+class SettingsError(RuntimeError):
+    """Понятная ошибка при отсутствии/некорректности env-переменной."""
 
-    model_config = SettingsConfigDict(
-        case_sensitive=False,
-        extra="ignore",
-    )
 
-    bot_token: str = Field(..., description="Токен бота из BotFather")
-    channel_id: str = Field(..., description="ID канала или @username")
-    admin_id: int = Field(..., description="Telegram ID администратора")
+def _require(name: str) -> str:
+    value = os.environ.get(name, "").strip()
+    if not value:
+        raise SettingsError(
+            f"Переменная окружения {name} не задана. "
+            f"Установите её в панели хостинга (Environment Variables)."
+        )
+    return value
 
-    @field_validator("bot_token")
-    @classmethod
-    def validate_token(cls, v: str) -> str:
-        if ":" not in v or len(v.split(":", 1)) != 2:
-            raise ValueError("BOT_TOKEN должен быть в формате '123456:ABC-DEF...'")
-        return v
 
-    @field_validator("channel_id")
-    @classmethod
-    def validate_channel(cls, v: str) -> str:
-        if v.startswith("@"):
-            return v
-        try:
-            int(v)
-        except ValueError:
-            raise ValueError(
-                "CHANNEL_ID должен быть @username или числовым ID (например, -1001234567890)"
+class Settings:
+    """Настройки из переменных окружения. Без внешних зависимостей."""
+
+    def __init__(self) -> None:
+        self.bot_token: str = _require("BOT_TOKEN")
+        if ":" not in self.bot_token or len(self.bot_token.split(":", 1)) != 2:
+            raise SettingsError(
+                "BOT_TOKEN должен быть в формате '123456:ABC-DEF...'"
             )
-        return v
+
+        self.channel_id: str = _require("CHANNEL_ID")
+        if not self.channel_id.startswith("@"):
+            try:
+                int(self.channel_id)
+            except ValueError:
+                raise SettingsError(
+                    "CHANNEL_ID должен быть @username или числовым ID "
+                    "(например, -1001234567890)"
+                )
+
+        admin_raw = _require("ADMIN_ID")
+        try:
+            self.admin_id: int = int(admin_raw)
+        except ValueError:
+            raise SettingsError("ADMIN_ID должен быть целым числом")
 
 
 settings = Settings()
