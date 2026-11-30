@@ -4,17 +4,12 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 class Settings(BaseSettings):
     """Все настройки — только из переменных окружения.
-    Файл .env НЕ читается: на хостинге переменные задаются в панели управления.
-    Для локальной разработки используйте:
-        export BOT_TOKEN=...
-        export CHANNEL_ID=...
-        export ADMIN_ID=...
+    На хостинге задаются в панели (Railway / Render / VPS systemd и т.п.).
     """
 
     model_config = SettingsConfigDict(
-        # env_file намеренно убран
         case_sensitive=False,
-        extra="ignore",  # лишние env-переменные не ломают приложение
+        extra="ignore",
     )
 
     bot_token: str = Field(..., description="Токен бота из BotFather")
